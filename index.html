@@ -13,38 +13,65 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#F8FAFC;--surface:#fff;--text:#0F172A;--muted:#475569;--border:#E2E8F0;--accent:#4F46E5;--ok:#16A34A;--warn:#D97706;--bad:#DC2626;--r:12px}
-*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:16px;line-height:1.5}
+:root{--bg:#F8FAFC;--surface:#fff;--text:#0F172A;--muted:#475569;--border:#E2E8F0;--accent:#4F46E5;--ok:#16A34A;--warn:#D97706;--bad:#DC2626;--r:12px;--ease:cubic-bezier(.2,.8,.15,1)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:16px;line-height:1.5;letter-spacing:-.011em;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+::selection{background:var(--accent);color:#fff}
 .wrap{max-width:1100px;margin:0 auto;padding:0 16px}
-header{padding:48px 0 24px;text-align:center}
-.logo{font-weight:700;font-size:20px;color:var(--accent);letter-spacing:.02em}
-h1{font-size:clamp(32px,6vw,56px);line-height:1.2;margin:16px 0 8px;font-weight:700}
-.sub{color:var(--muted);max-width:65ch;margin:0 auto 24px}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 24px;border-radius:999px;border:1px solid transparent;font:inherit;font-weight:600;cursor:pointer;transition:transform .2s ease-out,background .2s;text-decoration:none}
-.btn:hover{transform:translateY(-1px)}.btn:disabled{opacity:.55;cursor:wait;transform:none}
+header{padding:64px 0 32px;text-align:center}
+.logo{font-weight:700;font-size:20px;color:var(--accent);letter-spacing:.14em}
+h1{font-size:clamp(36px,6vw,60px);line-height:1.08;margin:16px 0 12px;font-weight:700;letter-spacing:-.03em}
+h1 .w{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.08em;margin-bottom:-.08em}
+h1 .w i{display:inline-block;font-style:normal;transform:translateY(110%);animation:letterRise .65s var(--ease) forwards;animation-delay:calc(var(--i)*45ms)}
+@keyframes letterRise{to{transform:none}}
+.sub{color:var(--muted);max-width:65ch;margin:0 auto 24px;font-size:18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 24px;border-radius:999px;border:1px solid transparent;font:inherit;font-weight:600;cursor:pointer;transition:transform .2s var(--ease),background .2s,box-shadow .25s var(--ease);text-decoration:none;will-change:transform}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(79,70,229,.18)}
+.btn:active{transform:translateY(0) scale(.98);box-shadow:none}
+.btn:disabled{opacity:.55;cursor:wait;transform:none;box-shadow:none}
 .btn-primary{background:var(--accent);color:#fff}.btn-secondary{background:var(--surface);border-color:var(--border);color:var(--text)}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
-.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:24px;margin:16px 0;box-shadow:0 1px 3px rgba(0,0,0,.08);animation:rise .3s ease-out}
-@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:24px;margin:16px 0;box-shadow:0 1px 3px rgba(15,23,42,.06);transition:transform .25s var(--ease),box-shadow .25s var(--ease)}
+.card:hover{transform:translateY(-2px);box-shadow:0 12px 32px rgba(15,23,42,.08)}
+.reveal{opacity:0;transform:translateY(16px);transition:opacity .55s var(--ease),transform .55s var(--ease);transition-delay:calc(var(--d,0)*70ms)}
+.reveal.in{opacity:1;transform:none}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
 label{display:block;font-weight:500;margin-bottom:4px}
-input,select{width:100%;height:44px;padding:0 12px;border:1px solid var(--border);border-radius:var(--r);font:inherit;background:#fff;color:var(--text)}
-h2{font-size:28px;line-height:1.2;margin:0 0 8px}h3{font-size:20px;margin:0 0 8px}
+input,select{width:100%;height:44px;padding:0 12px;border:1px solid var(--border);border-radius:var(--r);font:inherit;background:#fff;color:var(--text);transition:border-color .2s,box-shadow .2s var(--ease)}
+input:focus,select:focus{border-color:var(--accent);box-shadow:0 0 0 4px rgba(79,70,229,.12);outline:none}
+h2{font-size:28px;line-height:1.2;margin:0 0 8px;letter-spacing:-.02em}h3{font-size:20px;margin:0 0 8px;letter-spacing:-.015em}
 .muted{color:var(--muted);font-size:14px}
 .timeline{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;margin-top:16px}
-.hour{border:1px solid var(--border);border-radius:var(--r);padding:8px 4px;text-align:center;font-size:14px}
+.hour{border:1px solid var(--border);border-radius:var(--r);padding:8px 4px;text-align:center;font-size:14px;opacity:0;transform:translateY(10px);animation:hourIn .45s var(--ease) forwards;animation-delay:calc(var(--i)*35ms);transition:transform .2s var(--ease)}
+.hour:hover{transform:translateY(-2px)}
+@keyframes hourIn{to{opacity:1;transform:none}}
 .hour b{display:block;font-size:16px}
-.safe{border-top:4px solid var(--ok)}.caution{border-top:4px solid var(--warn)}.rest{border-top:4px solid #EA580C}.stop{border-top:4px solid var(--bad)}
-.big{font-size:32px;font-weight:700;color:var(--accent)}
-.share{background:#F1F5F9;border-radius:var(--r);padding:16px;white-space:pre-wrap;font-size:14px}
+.hour .bar{height:44px;display:flex;align-items:flex-end;justify-content:center;margin:6px 0 4px}
+.hour .bar i{display:block;width:14px;border-radius:4px 4px 2px 2px;background:currentColor;transform-origin:bottom;transform:scaleY(0);animation:barGrow .6s var(--ease) forwards;animation-delay:calc(var(--i)*35ms + 120ms)}
+@keyframes barGrow{to{transform:scaleY(1)}}
+.safe{border-top:4px solid var(--ok);color:var(--ok)}.caution{border-top:4px solid var(--warn);color:var(--warn)}.rest{border-top:4px solid #EA580C;color:#EA580C}.stop{border-top:4px solid var(--bad);color:var(--bad)}
+.hour span{color:var(--text)}
+.big{font-size:32px;font-weight:700;color:var(--accent);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.share{background:#F1F5F9;border-radius:var(--r);padding:16px;white-space:pre-wrap;font-size:14px;transition:opacity .25s var(--ease),transform .25s var(--ease)}
+.share.swap{opacity:0;transform:translateY(6px)}
 [hidden]{display:none!important}
-.skel{height:120px;border-radius:var(--r);background:linear-gradient(90deg,#EEF2FF,#E2E8F0,#EEF2FF);background-size:200% 100%;animation:sh 1.2s infinite}
+.skel{height:120px;border-radius:var(--r);background:linear-gradient(100deg,#EEF2FF 40%,#fff 50%,#EEF2FF 60%);background-size:200% 100%;animation:sh 1.4s var(--ease) infinite}
 @keyframes sh{to{background-position:-200% 0}}
 .error{border-color:var(--bad);color:var(--bad)}
 footer{padding:32px 0 48px;text-align:center;color:var(--muted);font-size:14px}
 .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;text-align:left}
-.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--text);color:#fff;padding:12px 24px;border-radius:999px;font-weight:500}
+.shiftviz{margin:16px 0 4px}
+.shiftrow{display:flex;align-items:center;gap:12px;margin:8px 0;font-size:14px}
+.shiftrow .lab{width:64px;flex:none;color:var(--muted);font-weight:500}
+.track{position:relative;flex:1;height:22px;background:#EEF2F7;border-radius:999px;overflow:hidden}
+.block{position:absolute;top:3px;height:16px;border-radius:999px;transform-origin:left;transform:scaleX(0);animation:blockIn .7s var(--ease) forwards}
+.block.usual{background:#94A3B8}
+.block.safer{background:var(--accent)}
+@keyframes blockIn{to{transform:scaleX(1)}}
+.toast{position:fixed;bottom:16px;left:50%;transform:translate(-50%,16px);opacity:0;background:var(--text);color:#fff;padding:12px 24px;border-radius:999px;font-weight:500;transition:transform .3s var(--ease),opacity .3s;pointer-events:none}
+.toast.show{transform:translate(-50%,0);opacity:1}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}.reveal,.hour{opacity:1!important;transform:none!important}h1 .w i,.hour .bar i,.block{transform:none!important}.toast{opacity:1}}
 </style>
 </head>
 <body>
@@ -52,13 +79,13 @@ footer{padding:32px 0 48px;text-align:center;color:var(--muted);font-size:14px}
 <header>
   <div class="logo">UMVORA</div>
   <h1>Safe hours. Full pay.</h1>
-  <p class="sub">For every outdoor worker on Earth. Umvora reads live weather, marks the safe working hours, and moves your shift to safer times — <strong>same paid hours, less heat</strong>. No install. No sign-up.</p>
+  <p class="sub reveal" style="--d:1">For every outdoor worker on Earth. Umvora reads live weather, marks the safe working hours, and moves your shift to safer times — <strong>same paid hours, less heat</strong>. No install. No sign-up.</p>
   <button class="btn btn-primary" id="demoBtn" type="button">Try the demo — Dubai construction crew</button>
   <p class="muted">2.4 billion workers are exposed to excessive heat (ILO, 2024).</p>
 </header>
 
 <main>
-<section class="card" aria-labelledby="planH">
+<section class="card reveal" style="--d:1" aria-labelledby="planH">
   <h2 id="planH">Plan a safer shift</h2>
   <form id="form">
     <div class="grid">
@@ -87,6 +114,7 @@ footer{padding:32px 0 48px;text-align:center;color:var(--muted);font-size:14px}
   <p class="muted">Each block: hour, estimated WBGT heat stress, and how much of that hour is safe to work (ACGIH-style guidance). Estimate from forecast — not medical advice.</p>
   <h3 style="margin-top:24px">Pay-protection reshuffle</h3>
   <p id="reshuffleText"></p>
+  <div class="shiftviz" id="shiftViz" aria-hidden="true"></div>
   <p><span class="big" id="savedPct"></span> <span class="muted">less heat exposure, same paid hours</span></p>
   <h3 style="margin-top:24px">Share with your crew</h3>
   <div class="share" id="shareCard"></div>
@@ -96,12 +124,12 @@ footer{padding:32px 0 48px;text-align:center;color:var(--muted);font-size:14px}
   </p>
 </section>
 
-<section class="card">
+<section class="card reveal" style="--d:2">
   <h2>Why this matters</h2>
   <div class="stats">
-    <div><p class="big">2.4B</p><p class="muted">workers exposed to excessive heat worldwide (ILO, 2024).</p></div>
-    <div><p class="big">22.85M</p><p class="muted">work injuries linked to excessive heat each year (ILO, 2024).</p></div>
-    <div><p class="big">18,970</p><p class="muted">heat-linked worker deaths each year (ILO, 2024).</p></div>
+    <div><p class="big" data-count="2.4" data-suffix="B" data-dec="1">2.4B</p><p class="muted">workers exposed to excessive heat worldwide (ILO, 2024).</p></div>
+    <div><p class="big" data-count="22.85" data-suffix="M" data-dec="2">22.85M</p><p class="muted">work injuries linked to excessive heat each year (ILO, 2024).</p></div>
+    <div><p class="big" data-count="18970" data-suffix="" data-dec="0">18,970</p><p class="muted">heat-linked worker deaths each year (ILO, 2024).</p></div>
   </div>
   <p class="muted">Existing heat apps serve formal workplaces in rich countries. Umvora serves informal workers everywhere — and protects the one thing they cannot lose: pay.</p>
 </section>

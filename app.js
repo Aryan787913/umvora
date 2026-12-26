@@ -11,12 +11,64 @@ const DEMO = { place: "Dubai, United Arab Emirates", sample: true,
     [15,44,29,5,0],[16,43,31,4,0],[17,41,35,4,0],[18,39,40,3,0],[19,37,45,3,0],
     [20,36,48,3,0],[21,35,50,3,0],[22,34,53,3,0]] };
 
+
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+// Hero letter-rise, axhhed.me style: words rise out of a mask, staggered.
+function heroLetters() {
+  const h = document.querySelector("h1"); if (!h || REDUCED) return;
+  const words = h.textContent.trim().split(/\s+/);
+  h.innerHTML = words.map((w, i) =>
+    `<span class="w"><i style="--i:${i}">${w}</i></span>`).join(" ");
+}
+// Gentle staggered fade-up as sections enter view.
+function revealOnScroll() {
+  const els = document.querySelectorAll(".reveal");
+  if (REDUCED || !("IntersectionObserver" in window)) { els.forEach(e => e.classList.add("in")); return; }
+  const io = new IntersectionObserver((es) => es.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+  }), { threshold: 0.12 });
+  els.forEach(e => io.observe(e));
+}
+// Smooth number count-up (transform/opacity-safe: text only, ease-out).
+function countUp(el, target, suffix, dec) {
+  if (REDUCED) { el.textContent = fmtNum(target, dec) + suffix; return; }
+  const t0 = performance.now(), dur = 900;
+  const tick = (t) => {
+    const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+    el.textContent = fmtNum(target * e, dec) + suffix;
+    if (k < 1) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+function fmtNum(n, dec) {
+  return dec ? n.toFixed(dec) : Math.round(n).toLocaleString("en-US");
+}
+function countStats() {
+  document.querySelectorAll("[data-count]").forEach((el) => {
+    const run = () => countUp(el, +el.dataset.count, el.dataset.suffix, +el.dataset.dec);
+    if (REDUCED || !("IntersectionObserver" in window)) { run(); return; }
+    const io = new IntersectionObserver((es) => es.forEach(e => {
+      if (e.isIntersecting) { run(); io.disconnect(); }
+    }), { threshold: 0.4 });
+    io.observe(el);
+  });
+}
+// Usual vs safer shift bars on a 04:00-23:00 track; blocks grow in.
+function shiftViz(start, paid, blocks) {
+  const lo = 4, span = 19, pct = (h) => ((h - lo) / span * 100).toFixed(2);
+  const blk = (a, b, cls, delay) =>
+    `<div class="block ${cls}" style="left:${pct(a)}%;width:${(b - a) / span * 100}%;animation-delay:${delay}ms"></div>`;
+  $("shiftViz").innerHTML =
+    `<div class="shiftrow"><span class="lab">Usual</span><div class="track">${blk(start, start + paid, "usual", 60)}</div></div>` +
+    `<div class="shiftrow"><span class="lab">Safer</span><div class="track">${blocks.map((b, i) => blk(b.start, b.end, "safer", 260 + i * 160)).join("")}</div></div>`;
+}
+
 function initControls() {
   for (let h = 4; h <= 14; h++) $("start").add(new Option(C.fmtHour(h), h, h === 8, h === 8));
   for (let h = 4; h <= 12; h++) $("paid").add(new Option(h + " hours", h, h === 8, h === 8));
   for (const code of I.langs) $("lang").add(new Option(I.STRINGS[code].name, code));
 }
-function toast(msg) { const t = $("toast"); t.textContent = msg; t.hidden = false; setTimeout(() => t.hidden = true, 2600); }
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.hidden = false; requestAnimationFrame(() => t.classList.add("show")); setTimeout(() => { t.classList.remove("show"); setTimeout(() => t.hidden = true, 320); }, 2600); }
 function setState(state, msg) {
   $("empty").hidden = state !== "empty";
   $("loading").hidden = state !== "loading";
@@ -73,10 +125,12 @@ function render(placeLabel, dateLabel, rawHours, intensity, start, paid, lang, t
   })).sort((a, b) => a.hour - b.hour);
   $("resTitle").textContent = "Safe hours — " + placeLabel;
   $("resMeta").textContent = dateLabel + (tag ? " · " + tag : "") + " · live weather: MET Norway";
-  $("timeline").innerHTML = forecast.map((f) => {
+  const maxW = Math.max(...forecast.map(f => f.wbgt), 1);
+  $("timeline").innerHTML = forecast.map((f, i) => {
     const wr = C.workRest(f.wbgt, intensity);
     const label = wr.workPct === 0 ? "STOP" : wr.workPct + "% work";
-    return `<div class="hour ${wr.level}"><b>${C.fmtHour(f.hour)}</b>${f.wbgt}° WBGT<br>${Math.round(f.temp)}°C<br>${label}</div>`;
+    const bh = Math.max(8, Math.round((f.wbgt - 23) / Math.max(1, maxW - 23) * 44));
+    return `<div class="hour ${wr.level}" style="--i:${i}"><b>${C.fmtHour(f.hour)}</b><div class="bar"><i style="height:${bh}px"></i></div><span>${f.wbgt}° WBGT<br>${Math.round(f.temp)}°C<br>${label}</span></div>`;
   }).join("");
   const plan = C.reshuffle(forecast, paid, 5, 22, start, intensity);
   if (!plan) { setState("error", "Not enough forecast hours to build a safe plan. Try the demo."); return; }
@@ -84,9 +138,12 @@ function render(placeLabel, dateLabel, rawHours, intensity, start, paid, lang, t
   $("reshuffleText").innerHTML =
     `Usual shift <strong>${C.fmtHour(start)}–${C.fmtHour(start + paid)}</strong> → safer shift <strong>${blocks}</strong>. ` +
     `All <strong>${plan.paidHoursPreserved} paid hours kept</strong>. Heat exposure ${plan.exposureBefore} → ${plan.exposureAfter} degree-hours above the safe line.`;
-  $("savedPct").textContent = plan.savedPct + "%";
+  shiftViz(start, paid, plan.blocks);
+  countUp($("savedPct"), plan.savedPct, "%", 0);
   const card = I.cardText(lang, placeLabel, dateLabel, plan.blocks, plan.savedPct, paid, C.fmtHour);
-  $("shareCard").textContent = card;
+  const sc = $("shareCard");
+  if (!REDUCED && sc.textContent) { sc.classList.add("swap"); setTimeout(() => { sc.textContent = card; sc.classList.remove("swap"); }, 180); }
+  else sc.textContent = card;
   $("shareCard").dir = lang === "ar" ? "rtl" : "ltr";
   $("waBtn").href = "https://wa.me/?text=" + encodeURIComponent(card);
   $("result").hidden = false;
@@ -126,4 +183,7 @@ $("copyBtn").addEventListener("click", async () => {
   catch (e) { toast("Copy failed — long-press the card text"); }
 });
 initControls();
+heroLetters();
+revealOnScroll();
+countStats();
 if (new URLSearchParams(location.search).has("demo")) $("demoBtn").click();
