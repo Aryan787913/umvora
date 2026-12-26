@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Umvora — Safe hours. Full pay.</title>
-<meta name="description" content="Free heat-safe shift planner for outdoor workers everywhere. Same paid hours, moved to safer times. No install, no sign-up.">
+<meta name="description" content="Free heat-aware shift planner for outdoor workers everywhere. Same paid hours, moved to lower-risk times. No install, no sign-up.">
 <meta property="og:title" content="Umvora — Safe hours. Full pay.">
 <meta property="og:description" content="For every outdoor worker on Earth: live weather → safe-hours timeline → pay-protection shift reshuffle → WhatsApp card in 6 languages.">
 <meta property="og:type" content="website">
@@ -79,14 +79,14 @@ footer{padding:32px 0 48px;text-align:center;color:var(--muted);font-size:14px}
 <header>
   <div class="logo">UMVORA</div>
   <h1>Safe hours. Full pay.</h1>
-  <p class="sub reveal" style="--d:1">For every outdoor worker on Earth. Umvora reads live weather, marks the safe working hours, and moves your shift to safer times — <strong>same paid hours, less heat</strong>. No install. No sign-up.</p>
+  <p class="sub reveal" style="--d:1">For every outdoor worker on Earth. Umvora reads live weather, marks the lower-risk working hours, and moves your shift to lower-risk times — <strong>same paid hours, less heat</strong>. No install. No sign-up.</p>
   <button class="btn btn-primary" id="demoBtn" type="button">Try the demo — Dubai construction crew</button>
-  <p class="muted">2.4 billion workers are exposed to excessive heat (ILO, 2024).</p>
+  <p class="muted">At least 2.41 billion workers are exposed to excessive heat (ILO, 2024).</p>
 </header>
 
 <main>
 <section class="card reveal" style="--d:1" aria-labelledby="planH">
-  <h2 id="planH">Plan a safer shift</h2>
+  <h2 id="planH">Plan a lower-risk shift</h2>
   <form id="form">
     <div class="grid">
       <div><label for="place">City or place</label><input id="place" required maxlength="80" placeholder="e.g. Dubai, Nairobi, Karachi" autocomplete="off"></div>
@@ -100,22 +100,22 @@ footer{padding:32px 0 48px;text-align:center;color:var(--muted);font-size:14px}
       <div><label for="paid">Paid hours</label><select id="paid"></select></div>
       <div><label for="lang">Card language</label><select id="lang"></select></div>
     </div>
-    <p style="margin:16px 0 0"><button class="btn btn-primary" id="goBtn" type="submit">Check safe hours</button></p>
+    <p style="margin:16px 0 0"><button class="btn btn-primary" id="goBtn" type="submit">Check lower-risk hours</button></p>
   </form>
-  <div id="empty" class="muted" style="margin-top:16px">Your safe-hours timeline will appear here. Try the demo above, or enter any city on Earth.</div>
+  <div id="empty" class="muted" style="margin-top:16px">Your lower-risk-hours timeline will appear here. Try the demo above, or enter any city on Earth.</div>
   <div id="loading" hidden style="margin-top:16px"><div class="skel" role="status" aria-label="Loading weather"></div><p class="muted">Reading live weather…</p></div>
   <div id="error" class="card error" hidden role="alert"></div>
 </section>
 
 <section class="card" id="result" hidden aria-live="polite">
-  <h2 id="resTitle">Safe hours</h2>
+  <h2 id="resTitle">Lower-risk hours</h2>
   <p class="muted" id="resMeta"></p>
   <div class="timeline" id="timeline"></div>
-  <p class="muted">Each block: hour, estimated WBGT heat stress, and how much of that hour is safe to work (ACGIH-style guidance). Estimate from forecast — not medical advice.</p>
+  <p class="muted">Each block: hour, estimated WBGT heat stress, and how much of that hour guidance suggests working (ACGIH-style guidance). Estimate from forecast — not medical advice.</p>
   <h3 style="margin-top:24px">Pay-protection reshuffle</h3>
   <p id="reshuffleText"></p>
   <div class="shiftviz" id="shiftViz" aria-hidden="true"></div>
-  <p><span class="big" id="savedPct"></span> <span class="muted">less heat exposure, same paid hours</span></p>
+  <p><span class="big" id="savedPct"></span> <span class="muted">lower heat-exposure index, same paid hours (definition below)</span></p>
   <h3 style="margin-top:24px">Share with your crew</h3>
   <div class="share" id="shareCard"></div>
   <p style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap">
@@ -125,13 +125,18 @@ footer{padding:32px 0 48px;text-align:center;color:var(--muted);font-size:14px}
 </section>
 
 <section class="card reveal" style="--d:2">
+  <h2>How the % is calculated</h2>
+  <p class="muted">Heat-exposure index for a shift = sum over worked hours of max(0, estimated WBGT − threshold) + 6 points for each "stop" hour (guidance says do not work). Threshold = the 100%-work WBGT limit for the job type (heavy 26.5°C, moderate 28°C, light 31°C). The % shown = 1 − (index of moved shift ÷ index of usual shift). It is an index for comparing two placements of the same paid hours on the same forecast — not a medical risk reduction. Heat risk also depends on the person, water, shade and clothing. Estimate from forecast; not medical advice.</p>
+</section>
+
+<section class="card reveal" style="--d:2">
   <h2>Why this matters</h2>
   <div class="stats">
-    <div><p class="big" data-count="2.4" data-suffix="B" data-dec="1">2.4B</p><p class="muted">workers exposed to excessive heat worldwide (ILO, 2024).</p></div>
+    <div><p class="big" data-count="2.41" data-suffix="B" data-dec="1">2.41B</p><p class="muted">workers exposed to excessive heat worldwide (ILO, 2024).</p></div>
     <div><p class="big" data-count="22.85" data-suffix="M" data-dec="2">22.85M</p><p class="muted">work injuries linked to excessive heat each year (ILO, 2024).</p></div>
     <div><p class="big" data-count="18970" data-suffix="" data-dec="0">18,970</p><p class="muted">heat-linked worker deaths each year (ILO, 2024).</p></div>
   </div>
-  <p class="muted">Existing heat apps serve formal workplaces in rich countries. Umvora serves informal workers everywhere — and protects the one thing they cannot lose: pay.</p>
+  <p class="muted">In our searches (logged in the repo README) we found heat tools aimed at formal workplaces, and one similar shift-planning project, JeevanShift. We found no tool that combines a no-install global web page, six languages, an exact paid-hours reshuffle and a WhatsApp crew card. Umvora focuses on informal workers and the one thing they cannot lose: pay.</p>
 </section>
 </main>
 <footer>Umvora · Built by Aaryan Singh · <a href="https://github.com/Aryan787913/umvora">GitHub</a> · Weather: MET Norway · Guidance estimate, not medical advice</footer>

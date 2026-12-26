@@ -60,7 +60,7 @@ function shiftViz(start, paid, blocks) {
     `<div class="block ${cls}" style="left:${pct(a)}%;width:${(b - a) / span * 100}%;animation-delay:${delay}ms"></div>`;
   $("shiftViz").innerHTML =
     `<div class="shiftrow"><span class="lab">Usual</span><div class="track">${blk(start, start + paid, "usual", 60)}</div></div>` +
-    `<div class="shiftrow"><span class="lab">Safer</span><div class="track">${blocks.map((b, i) => blk(b.start, b.end, "safer", 260 + i * 160)).join("")}</div></div>`;
+    `<div class="shiftrow"><span class="lab">Lower-risk</span><div class="track">${blocks.map((b, i) => blk(b.start, b.end, "safer", 260 + i * 160)).join("")}</div></div>`;
 }
 
 function initControls() {
@@ -123,7 +123,7 @@ function render(placeLabel, dateLabel, rawHours, intensity, start, paid, lang, t
   const forecast = rawHours.map(([hour, temp, rh, wind, cloud]) => ({
     hour, temp, wbgt: C.round1(C.wbgtEstimateC(temp, rh, wind, hour, cloud)),
   })).sort((a, b) => a.hour - b.hour);
-  $("resTitle").textContent = "Safe hours — " + placeLabel;
+  $("resTitle").textContent = "Lower-risk hours — " + placeLabel;
   $("resMeta").textContent = dateLabel + (tag ? " · " + tag : "") + " · live weather: MET Norway";
   const maxW = Math.max(...forecast.map(f => f.wbgt), 1);
   $("timeline").innerHTML = forecast.map((f, i) => {
@@ -133,11 +133,11 @@ function render(placeLabel, dateLabel, rawHours, intensity, start, paid, lang, t
     return `<div class="hour ${wr.level}" style="--i:${i}"><b>${C.fmtHour(f.hour)}</b><div class="bar"><i style="height:${bh}px"></i></div><span>${f.wbgt}° WBGT<br>${Math.round(f.temp)}°C<br>${label}</span></div>`;
   }).join("");
   const plan = C.reshuffle(forecast, paid, 5, 22, start, intensity);
-  if (!plan) { setState("error", "Not enough forecast hours to build a safe plan. Try the demo."); return; }
+  if (!plan) { setState("error", "Not enough forecast hours to build a plan. Try the demo."); return; }
   const blocks = plan.blocks.map((b) => C.fmtHour(b.start) + "–" + C.fmtHour(b.end)).join("  +  ");
   $("reshuffleText").innerHTML =
-    `Usual shift <strong>${C.fmtHour(start)}–${C.fmtHour(start + paid)}</strong> → safer shift <strong>${blocks}</strong>. ` +
-    `All <strong>${plan.paidHoursPreserved} paid hours kept</strong>. Heat exposure ${plan.exposureBefore} → ${plan.exposureAfter} degree-hours above the safe line.`;
+    `Usual shift <strong>${C.fmtHour(start)}–${C.fmtHour(start + paid)}</strong> → lower-risk shift <strong>${blocks}</strong>. ` +
+    `All <strong>${plan.paidHoursPreserved} paid hours kept</strong>. Heat exposure ${plan.exposureBefore} → ${plan.exposureAfter} heat-exposure index points (definition below).`;
   shiftViz(start, paid, plan.blocks);
   countUp($("savedPct"), plan.savedPct, "%", 0);
   const card = I.cardText(lang, placeLabel, dateLabel, plan.blocks, plan.savedPct, paid, C.fmtHour);
@@ -158,7 +158,7 @@ async function run(placeName) {
     const w = await fetchWeather(g.lat, g.lon, g.tz);
     render(g.label, w.dateLabel, w.hours, $("job").value, +$("start").value, +$("paid").value,
            $("lang").value, w.cached ? "cached result" : "");
-    toast("Safe hours ready");
+    toast("Lower-risk hours ready");
   } catch (e) {
     setState("error", e.message === "notfound"
       ? "We could not find that place. Check the spelling, or try the demo."
