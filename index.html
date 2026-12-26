@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Umvora — Safe hours. Full pay.</title>
+<meta name="description" content="Free heat-safe shift planner for outdoor workers everywhere. Same paid hours, moved to safer times. No install, no sign-up.">
+<meta property="og:title" content="Umvora — Safe hours. Full pay.">
+<meta property="og:description" content="For every outdoor worker on Earth: live weather → safe-hours timeline → pay-protection shift reshuffle → WhatsApp card in 6 languages.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="og.svg">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#F8FAFC;--surface:#fff;--text:#0F172A;--muted:#475569;--border:#E2E8F0;--accent:#4F46E5;--ok:#16A34A;--warn:#D97706;--bad:#DC2626;--r:12px}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:16px;line-height:1.5}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+header{padding:48px 0 24px;text-align:center}
+.logo{font-weight:700;font-size:20px;color:var(--accent);letter-spacing:.02em}
+h1{font-size:clamp(32px,6vw,56px);line-height:1.2;margin:16px 0 8px;font-weight:700}
+.sub{color:var(--muted);max-width:65ch;margin:0 auto 24px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 24px;border-radius:999px;border:1px solid transparent;font:inherit;font-weight:600;cursor:pointer;transition:transform .2s ease-out,background .2s;text-decoration:none}
+.btn:hover{transform:translateY(-1px)}.btn:disabled{opacity:.55;cursor:wait;transform:none}
+.btn-primary{background:var(--accent);color:#fff}.btn-secondary{background:var(--surface);border-color:var(--border);color:var(--text)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:24px;margin:16px 0;box-shadow:0 1px 3px rgba(0,0,0,.08);animation:rise .3s ease-out}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+label{display:block;font-weight:500;margin-bottom:4px}
+input,select{width:100%;height:44px;padding:0 12px;border:1px solid var(--border);border-radius:var(--r);font:inherit;background:#fff;color:var(--text)}
+h2{font-size:28px;line-height:1.2;margin:0 0 8px}h3{font-size:20px;margin:0 0 8px}
+.muted{color:var(--muted);font-size:14px}
+.timeline{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;margin-top:16px}
+.hour{border:1px solid var(--border);border-radius:var(--r);padding:8px 4px;text-align:center;font-size:14px}
+.hour b{display:block;font-size:16px}
+.safe{border-top:4px solid var(--ok)}.caution{border-top:4px solid var(--warn)}.rest{border-top:4px solid #EA580C}.stop{border-top:4px solid var(--bad)}
+.big{font-size:32px;font-weight:700;color:var(--accent)}
+.share{background:#F1F5F9;border-radius:var(--r);padding:16px;white-space:pre-wrap;font-size:14px}
+[hidden]{display:none!important}
+.skel{height:120px;border-radius:var(--r);background:linear-gradient(90deg,#EEF2FF,#E2E8F0,#EEF2FF);background-size:200% 100%;animation:sh 1.2s infinite}
+@keyframes sh{to{background-position:-200% 0}}
+.error{border-color:var(--bad);color:var(--bad)}
+footer{padding:32px 0 48px;text-align:center;color:var(--muted);font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;text-align:left}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--text);color:#fff;padding:12px 24px;border-radius:999px;font-weight:500}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="logo">UMVORA</div>
+  <h1>Safe hours. Full pay.</h1>
+  <p class="sub">For every outdoor worker on Earth. Umvora reads live weather, marks the safe working hours, and moves your shift to safer times — <strong>same paid hours, less heat</strong>. No install. No sign-up.</p>
+  <button class="btn btn-primary" id="demoBtn" type="button">Try the demo — Dubai construction crew</button>
+  <p class="muted">2.4 billion workers are exposed to excessive heat (ILO, 2024).</p>
+</header>
+
+<main>
+<section class="card" aria-labelledby="planH">
+  <h2 id="planH">Plan a safer shift</h2>
+  <form id="form">
+    <div class="grid">
+      <div><label for="place">City or place</label><input id="place" required maxlength="80" placeholder="e.g. Dubai, Nairobi, Karachi" autocomplete="off"></div>
+      <div><label for="job">Job type</label>
+        <select id="job">
+          <option value="heavy">Construction / road work (heavy)</option>
+          <option value="moderate" selected>Farm / delivery / warehouse (moderate)</option>
+          <option value="light">Street vendor / guard (light)</option>
+        </select></div>
+      <div><label for="start">Usual shift start</label><select id="start"></select></div>
+      <div><label for="paid">Paid hours</label><select id="paid"></select></div>
+      <div><label for="lang">Card language</label><select id="lang"></select></div>
+    </div>
+    <p style="margin:16px 0 0"><button class="btn btn-primary" id="goBtn" type="submit">Check safe hours</button></p>
+  </form>
+  <div id="empty" class="muted" style="margin-top:16px">Your safe-hours timeline will appear here. Try the demo above, or enter any city on Earth.</div>
+  <div id="loading" hidden style="margin-top:16px"><div class="skel" role="status" aria-label="Loading weather"></div><p class="muted">Reading live weather…</p></div>
+  <div id="error" class="card error" hidden role="alert"></div>
+</section>
+
+<section class="card" id="result" hidden aria-live="polite">
+  <h2 id="resTitle">Safe hours</h2>
+  <p class="muted" id="resMeta"></p>
+  <div class="timeline" id="timeline"></div>
+  <p class="muted">Each block: hour, estimated WBGT heat stress, and how much of that hour is safe to work (ACGIH-style guidance). Estimate from forecast — not medical advice.</p>
+  <h3 style="margin-top:24px">Pay-protection reshuffle</h3>
+  <p id="reshuffleText"></p>
+  <p><span class="big" id="savedPct"></span> <span class="muted">less heat exposure, same paid hours</span></p>
+  <h3 style="margin-top:24px">Share with your crew</h3>
+  <div class="share" id="shareCard"></div>
+  <p style="margin-top:16px;display:flex;gap:8px;flex-wrap:wrap">
+    <a class="btn btn-primary" id="waBtn" target="_blank" rel="noopener">Share on WhatsApp</a>
+    <button class="btn btn-secondary" id="copyBtn" type="button">Copy card text</button>
+  </p>
+</section>
+
+<section class="card">
+  <h2>Why this matters</h2>
+  <div class="stats">
+    <div><p class="big">2.4B</p><p class="muted">workers exposed to excessive heat worldwide (ILO, 2024).</p></div>
+    <div><p class="big">22.85M</p><p class="muted">work injuries linked to excessive heat each year (ILO, 2024).</p></div>
+    <div><p class="big">18,970</p><p class="muted">heat-linked worker deaths each year (ILO, 2024).</p></div>
+  </div>
+  <p class="muted">Existing heat apps serve formal workplaces in rich countries. Umvora serves informal workers everywhere — and protects the one thing they cannot lose: pay.</p>
+</section>
+</main>
+<footer>Umvora · Built by Aaryan Singh · <a href="https://github.com/Aryan787913/umvora">GitHub</a> · Weather: MET Norway · Guidance estimate, not medical advice</footer>
+</div>
+<div class="toast" id="toast" hidden></div>
+<script src="core.js"></script>
+<script src="i18n.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
